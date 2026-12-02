@@ -33,6 +33,8 @@ jobs:
           done
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | tail -2
       - run: npm install
+      - name: Keep King Fahd page images out of the APK (optional in-app download)
+        run: rm -rf www/fahd-pages && echo "fahd-pages removed from APK build (served from GitHub Pages)"
       - run: npx cap add android
       - name: Storage permissions for backups (Android 10 and older)
         run: |
