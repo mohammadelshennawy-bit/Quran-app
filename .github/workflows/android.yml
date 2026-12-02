@@ -27,11 +27,12 @@ jobs:
       - name: Use fixed signing key (updates install over old version)
         env: {KS: '${{ secrets.ANDROID_DEBUG_KEYSTORE }}'}
         run: |
-          if [ -z "$KS" ]; then echo "::warning::ANDROID_DEBUG_KEYSTORE secret is missing - APK will use a temporary key"; exit 0; fi
+          # بدون المفتاح الثابت يتولد مفتاح مؤقت جديد كل مرة، فيرفض أندرويد تثبيت التحديث فوق التطبيق.
+          if [ -z "$KS" ]; then echo "::error::ANDROID_DEBUG_KEYSTORE secret is missing. Add it in Settings > Secrets and variables > Actions."; exit 1; fi
           for d in "$HOME/.android" "${ANDROID_USER_HOME:-}" "${ANDROID_PREFS_ROOT:-}"; do
             [ -n "$d" ] || continue; mkdir -p "$d"; echo "$KS" | base64 -d > "$d/debug.keystore"
           done
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android | tail -2
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android | grep -E "Alias|SHA256:"
       - run: npm install
       - name: Keep King Fahd page images out of the APK (optional in-app download)
         run: rm -rf www/fahd-pages && echo "fahd-pages removed from APK build (served from GitHub Pages)"
@@ -54,6 +55,12 @@ jobs:
       - name: Build debug APK
         run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk mushaf.apk
+      - name: Verify the APK is signed with the fixed key
+        run: |
+          EXPECTED='F3:B8:62:58:0C:AD:F0:F4:FB:C3:54:E0:17:FE:20:ED:1A:AD:84:CA:06:32:BC:DB:14:46:E1:12:D5:83:1B:9A'
+          GOT=$(keytool -printcert -jarfile mushaf.apk | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "APK signing certificate SHA256: $GOT"
+          [ "$GOT" = "$EXPECTED" ] || { echo "::error::APK is signed with an unexpected key ($GOT). Users would have to uninstall to update."; exit 1; }
       - uses: actions/upload-artifact@v4
         with: {name: mushaf-android-apk, path: mushaf.apk}
       - name: Attach APK to release

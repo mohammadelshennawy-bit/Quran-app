@@ -1,4 +1,4 @@
-const C='mushaf-v22',F=['./','./index.html','./download.html','./manifest.json','./icon-192.png','./favicon-32.png','./favicon.ico','./icon-512.png','./fonts/q1.ttf','./fonts/q2.ttf','./fonts/q3.ttf','./fonts/q4.ttf','./fonts/q5.ttf'];
+const C='mushaf-v23',F=['./','./index.html','./download.html','./manifest.json','./icon-192.png','./favicon-32.png','./favicon.ico','./icon-512.png','./fonts/q1.ttf','./fonts/q2.ttf','./fonts/q3.ttf','./fonts/q4.ttf','./fonts/q5.ttf'];
 const FAHD_CACHE = 'mishkat-fahd-pages-v1';
 const FAHD_PATH = new URL('fahd-pages/',self.registration.scope).pathname;
 self.addEventListener('install',event=>event.waitUntil(
